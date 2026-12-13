@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask My Study Notes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar"><div class="wrap"><span class="brand">Ask My Study Notes</span><span class="tag">LangChain learning project</span></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Study smarter</p>
+      <h1>Find answers in your own notes.</h1>
+      <p class="intro">Ask a question and inspect the source passages that were found. The default search runs locally without an API key.</p>
+      <div class="stats"><span>{{ source_count }} note files</span><span>{{ chunk_count }} searchable passages</span></div>
+    </section>
+    <section class="panel">
+      <form method="post">
+        <label for="question">Your question</label>
+        <input id="question" name="question" maxlength="300" value="{{ question }}" placeholder="e.g. What does a virtual environment do?" required autofocus>
+        <fieldset>
+          <legend>Choose how to explore</legend>
+          <label class="choice"><input type="radio" name="mode" value="search" {% if mode != 'answer' %}checked{% endif %}> Show matching passages <small>No API key</small></label>
+          <label class="choice"><input type="radio" name="mode" value="answer" {% if mode == 'answer' %}checked{% endif %}> Generate an answer <small>Requires OpenAI API setup</small></label>
+        </fieldset>
+        <button type="submit">Search notes</button>
+      </form>
+    </section>
+    {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+    {% if answer %}<section class="panel answer"><p class="eyebrow">Generated answer</p><p>{{ answer }}</p></section>{% endif %}
+    {% if question and not error and not hits %}<div class="notice">No matching passage found. Try a term that appears in your notes.</div>{% endif %}
+    {% if hits %}
+      <section class="results">
+        <h2>Source passages</h2>
+        <p class="hint">These are the exact note excerpts used for search and, when enabled, answer generation.</p>
+        {% for hit in hits %}
+          <article class="result">
+            <div class="result-head"><strong>{{ hit.source }}</strong><span>Match {{ '%.2f'|format(hit.score) }}</span></div>
+            <p>{{ hit.passage }}</p>
+          </article>
+        {% endfor %}
+      </section>
+    {% endif %}
+    <footer>Add or edit .md/.txt files in the notes folder, then restart the server to rebuild the index.</footer>
+  </main>
+</body>
+</html>
